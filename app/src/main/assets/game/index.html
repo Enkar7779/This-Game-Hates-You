@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#19133F" />
+  <title>This Game Hates You</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app-root">
+    <!-- Fullscreen Game Canvas -->
+    <canvas id="game-canvas" aria-label="Game Arena"></canvas>
+
+    <!-- GAMEPLAY HUD -->
+    <header id="hud" class="hud hidden">
+      <div class="hud-top-row">
+        <div class="hud-pill hud-world-box">
+          <span id="hud-world" class="hud-label">WORLD 1</span>
+          <strong id="hud-level" class="hud-val">LVL 1</strong>
+        </div>
+        <div class="hud-pill hud-stats-box">
+          <span class="hud-chip chip-death">💀 <b id="hud-deaths">0</b></span>
+          <span class="hud-chip chip-coin">🪙 <b id="hud-coins">0</b></span>
+          <span class="hud-chip chip-time" id="hud-time">0.0s</span>
+          <span class="hud-chip chip-dj hidden" id="hud-dj-badge">2× ●</span>
+          <span class="hud-chip chip-daily hidden" id="hud-daily-chip"></span>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-hud-restart" class="hud-icon-btn" aria-label="Restart">↻</button>
+          <button id="btn-hud-pause" class="hud-icon-btn" aria-label="Pause">❚❚</button>
+        </div>
+      </div>
+      <div class="hud-progress-track">
+        <div id="hud-progress-fill" class="hud-progress-fill"></div>
+      </div>
+    </header>
+
+    <!-- TRANSPARENT MULTI-TOUCH CONTROLS -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="touch-group-left">
+        <button id="btn-left" class="touch-btn" aria-label="Move Left">◀</button>
+        <button id="btn-right" class="touch-btn" aria-label="Move Right">▶</button>
+      </div>
+      <div class="touch-group-right">
+        <button id="btn-jump" class="touch-btn touch-jump" aria-label="Jump">▲</button>
+      </div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <section id="screen-menu" class="screen screen-menu">
+      <div class="menu-top-bar">
+        <div class="currency-pill">🪙 <span id="menu-coins">0</span></div>
+        <button id="btn-settings" class="icon-pill-btn" aria-label="Settings">⚙</button>
+      </div>
+
+      <div class="menu-hero">
+        <div class="logo-wrap">
+          <div class="logo-title" data-i18n="appTitle">THIS GAME HATES YOU</div>
+          <div class="logo-tagline" data-i18n="tagline">YOU WILL NEVER TRUST THE FLOOR AGAIN.</div>
+        </div>
+        <canvas id="menu-mascot-canvas" width="140" height="110" class="menu-mascot"></canvas>
+      </div>
+
+      <div class="menu-stats-strip">
+        <div class="mini-stat"><strong id="menu-level">1/30</strong><span data-i18n="level">LVL</span></div>
+        <div class="mini-stat"><strong id="menu-progress">0%</strong><span data-i18n="bestProgress">PROGRESS</span></div>
+        <div class="mini-stat"><strong id="menu-deaths">0</strong><span data-i18n="deaths">DEATHS</span></div>
+        <div class="mini-stat"><strong id="menu-wins">0</strong><span data-i18n="wins">WINS</span></div>
+      </div>
+
+      <div class="menu-cta-stack">
+        <button id="btn-play" class="btn btn-primary btn-glow" data-i18n="play">PLAY</button>
+        <button id="btn-continue" class="btn btn-cyan hidden" data-i18n="continue">CONTINUE</button>
+      </div>
+
+      <div class="menu-grid">
+        <button id="btn-levels" class="menu-tile"><span class="tile-ico">🗺️</span><span data-i18n="levels">LEVELS</span></button>
+        <button id="btn-shop" class="menu-tile"><span class="tile-ico">🛍️</span><span data-i18n="shop">SHOP</span></button>
+        <button id="btn-skins-shortcut" class="menu-tile"><span class="tile-ico">🎭</span><span data-i18n="skins">SKINS</span></button>
+        <button id="btn-daily" class="menu-tile tile-daily"><span id="daily-dot" class="dot-badge"></span><span class="tile-ico">📅</span><span data-i18n="daily">DAILY</span></button>
+        <button id="btn-achievements" class="menu-tile"><span class="tile-ico">🏆</span><span data-i18n="achievements">TROPHIES</span></button>
+        <button id="btn-stats" class="menu-tile"><span class="tile-ico">📊</span><span data-i18n="stats">STATS</span></button>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECT -->
+    <section id="screen-levels" class="screen screen-panel hidden">
+      <div class="panel-header">
+        <button class="btn-back-menu icon-pill-btn" aria-label="Back">←</button>
+        <h2 data-i18n="levels">LEVELS</h2>
+        <span class="header-spacer"></span>
+      </div>
+      <div id="levels-container" class="panel-scroll"></div>
+    </section>
+
+    <!-- SHOP / SKINS -->
+    <section id="screen-shop" class="screen screen-panel hidden">
+      <div class="panel-header">
+        <button class="btn-back-menu icon-pill-btn" aria-label="Back">←</button>
+        <h2 data-i18n="shop">SHOP</h2>
+        <div class="currency-pill">🪙 <span id="shop-coins">0</span></div>
+      </div>
+      <div id="shop-grid" class="panel-scroll shop-grid"></div>
+    </section>
+
+    <!-- DAILY CHALLENGE -->
+    <section id="screen-daily" class="screen screen-panel hidden">
+      <div class="panel-header">
+        <button class="btn-back-menu icon-pill-btn" aria-label="Back">←</button>
+        <h2 data-i18n="dailyTitle">DAILY CHALLENGE</h2>
+        <span class="header-spacer"></span>
+      </div>
+      <div class="panel-center">
+        <div class="daily-card">
+          <div class="daily-icon">🎯</div>
+          <div id="daily-date" class="daily-date">2026-12-23</div>
+          <p id="daily-goal" class="daily-goal">Clear Level 1 without dying.</p>
+          <div id="daily-reward" class="daily-reward-chip">REWARD: +65 🪙</div>
+          <button id="btn-daily-start" class="btn btn-primary btn-glow" data-i18n="dailyPlay">START CHALLENGE</button>
+          <div id="daily-done-msg" class="daily-done hidden">
+            <strong>✓ <span data-i18n="dailyCompleted">COMPLETED TODAY</span></strong>
+            <p data-i18n="dailyClaimedInfo">Come back tomorrow for a brand-new trap!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACHIEVEMENTS -->
+    <section id="screen-achievements" class="screen screen-panel hidden">
+      <div class="panel-header">
+        <button class="btn-back-menu icon-pill-btn" aria-label="Back">←</button>
+        <h2 data-i18n="achTitle">ACHIEVEMENTS</h2>
+        <span class="header-spacer"></span>
+      </div>
+      <div id="ach-list" class="panel-scroll ach-list"></div>
+    </section>
+
+    <!-- STATISTICS -->
+    <section id="screen-stats" class="screen screen-panel hidden">
+      <div class="panel-header">
+        <button class="btn-back-menu icon-pill-btn" aria-label="Back">←</button>
+        <h2 data-i18n="statsTitle">STATISTICS</h2>
+        <span class="header-spacer"></span>
+      </div>
+      <div id="stats-grid" class="panel-scroll stats-grid"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="screen-settings" class="screen screen-panel hidden">
+      <div class="panel-header">
+        <button class="btn-back-menu icon-pill-btn" aria-label="Back">←</button>
+        <h2 data-i18n="settings">SETTINGS</h2>
+        <span class="header-spacer"></span>
+      </div>
+      <div class="panel-scroll settings-list">
+        <label class="setting-row">
+          <span data-i18n="music">Music</span>
+          <input id="toggle-music" type="checkbox" class="switch-input" />
+        </label>
+        <label class="setting-row">
+          <span data-i18n="sfx">Sound Effects</span>
+          <input id="toggle-sfx" type="checkbox" class="switch-input" />
+        </label>
+        <label class="setting-row">
+          <span data-i18n="vibration">Vibration</span>
+          <input id="toggle-vibration" type="checkbox" class="switch-input" />
+        </label>
+        <div class="setting-row setting-col">
+          <span data-i18n="volume">Master Volume</span>
+          <input id="range-volume" type="range" min="0" max="100" value="75" class="vol-slider" />
+        </div>
+        <div class="setting-row setting-col">
+          <span data-i18n="language">Language</span>
+          <div class="lang-toggle">
+            <button id="lang-en" class="btn btn-small lang-btn active">English</button>
+            <button id="lang-fa" class="btn btn-small lang-btn">فارسی (RTL)</button>
+          </div>
+        </div>
+        <div class="setting-note" id="ad-bridge-status">Ads Disabled (Offline Build)</div>
+        <button id="btn-reset-progress" class="btn btn-danger" data-i18n="resetProgress">Reset Progress</button>
+      </div>
+    </section>
+
+    <!-- PAUSE OVERLAY -->
+    <div id="overlay-pause" class="overlay hidden">
+      <div class="modal-card">
+        <h2 data-i18n="pause">PAUSED</h2>
+        <div class="modal-btns">
+          <button id="btn-resume" class="btn btn-primary" data-i18n="resume">RESUME</button>
+          <button id="btn-pause-restart" class="btn btn-cyan" data-i18n="restart">RESTART</button>
+          <button id="btn-pause-menu" class="btn btn-muted" data-i18n="mainMenu">MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEATH OVERLAY -->
+    <div id="overlay-dead" class="overlay overlay-dead hidden">
+      <div class="modal-card card-dead">
+        <div class="dead-skull">💥</div>
+        <h2 id="dead-msg" class="dead-message">THE FLOOR LIED.</h2>
+        <div id="dead-count" class="dead-sub">DEATHS: 1</div>
+        <div class="modal-btns">
+          <button id="btn-retry" class="btn btn-primary btn-glow" data-i18n="retry">RETRY</button>
+          <button id="btn-dead-menu" class="btn btn-muted" data-i18n="mainMenu">MENU</button>
+        </div>
+        <div class="tap-hint" data-i18n="tapToRetry">TAP OR PRESS JUMP TO RETRY</div>
+      </div>
+    </div>
+
+    <!-- LEVEL COMPLETE OVERLAY -->
+    <div id="overlay-complete" class="overlay hidden">
+      <div class="modal-card card-win">
+        <div class="win-crown">🏆</div>
+        <h2 id="comp-title" data-i18n="levelComplete">LEVEL CLEARED!</h2>
+        <div id="comp-new-best" class="new-best hidden" data-i18n="newBest">NEW RECORD!</div>
+        <div id="comp-daily-note" class="result-badge hidden"></div>
+        <div class="result-stats">
+          <div class="r-item"><span data-i18n="time">TIME</span><strong id="comp-time">0.0s</strong></div>
+          <div class="r-item"><span data-i18n="deaths">DEATHS</span><strong id="comp-deaths">0</strong></div>
+          <div class="r-item"><span data-i18n="coinsEarned">COINS</span><strong id="comp-coins">+0</strong></div>
+          <div class="r-item"><span data-i18n="best">BEST</span><strong id="comp-best">--</strong></div>
+        </div>
+        <div class="modal-btns">
+          <button id="btn-next-level" class="btn btn-primary btn-glow" data-i18n="nextLevel">NEXT LEVEL</button>
+          <div class="btn-row">
+            <button id="btn-comp-restart" class="btn btn-cyan btn-small" data-i18n="restart">RESTART</button>
+            <button id="btn-share" class="btn btn-gold btn-small" data-i18n="share">SHARE</button>
+          </div>
+          <button id="btn-ad-bonus" class="btn btn-muted btn-small" data-i18n="adBonusBtn">BONUS COINS (AD)</button>
+          <button id="btn-comp-menu" class="btn btn-muted btn-small" data-i18n="mainMenu">MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESET CONFIRMATION MODAL -->
+    <div id="modal-reset" class="overlay hidden">
+      <div class="modal-card card-dead">
+        <h2 data-i18n="resetConfirmTitle">Reset Everything?</h2>
+        <p class="modal-body-text" data-i18n="resetConfirmBody">This wipes all unlocked levels, coins, skins, records, and achievements.</p>
+        <div class="btn-row">
+          <button id="btn-reset-cancel" class="btn btn-muted" data-i18n="cancel">CANCEL</button>
+          <button id="btn-reset-confirm" class="btn btn-danger" data-i18n="confirmReset">RESET</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- Modular Offline Game Scripts -->
+  <script src="js/i18n.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/admanager.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/obstacles.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/progression.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

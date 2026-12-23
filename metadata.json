@@ -1,0 +1,6 @@
+{
+  "name": "This Game Hates You",
+  "description": "A vibrant 2D cartoon rage platformer with 30 deceptive levels across 5 worlds, unlockable skins, daily challenges, achievements, and offline play.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
